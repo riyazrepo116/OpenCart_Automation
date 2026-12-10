@@ -2,12 +2,11 @@ name: Playwright Tests
 
 on:
   # schedule:
-  #   - cron: '30 21 * * 1-4' # Mon-Fri 8PM IST
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  # Uncomment this block if you want to select an environment manually.
+  #   - cron: '30 21 * * 1-4'  # Mon-Fri 8PM IST
+  # push:
+  #   branches: [main]
+  # pull_request:
+  #   branches: [main]
   # workflow_dispatch:
   #   inputs:
   #     environment:
@@ -22,28 +21,26 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    # environment: ${{ github.event.inputs.environment || 'QA' }}
+    environment: ${{ github.event.inputs.environment || 'QA' }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: 'npm'
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-
+          key: playwright-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
         run: npm ci
@@ -52,57 +49,52 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
-      - name: Install Playwright OS dependencies (browser cache hit)
+      - name: Install Playwright OS deps only (if cached)
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      # Restore prior ReportingLabs history. The unique run ID allows each
-      # workflow run to save a new cache; restore-keys finds the latest
-      # available history for this branch/environment prefix.
-      - name: Restore ReportingLabs history
-        uses: actions/cache@v5
+      # reportingLabs run history: powers the Trend chart, new vs known
+      # failures, flaky dots and "got slower". One history per environment.
+      - name: Restore reportingLabs history
+        uses: actions/cache@v4
         with:
           path: reporting-labs.history.json
-          key: reporting-labs-history-${{ github.ref_name }}-${{ github.run_id }}
-          restore-keys: |
-            reporting-labs-history-${{ github.ref_name }}-
+          key: reporting-labs-history-${{ github.event.inputs.environment || 'QA' }}-${{ github.run_id }}
+          restore-keys: reporting-labs-history-${{ github.event.inputs.environment || 'QA' }}-
 
-      - name: Run Playwright tests
+      - name: Run tests
         run: npx playwright test --project=chromium
         env:
+          ENV: ${{ github.event.inputs.environment || 'QA' }}
           BASE_URL: ${{ secrets.BASE_URL }}
           USERNAME: ${{ secrets.USERNAME }}
           PASSWORD: ${{ secrets.PASSWORD }}
           API_BASE_URL: ${{ secrets.API_BASE_URL }}
           API_TOKEN: ${{ secrets.API_TOKEN }}
+          OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
+          OAUTH_CLIENT_SECRET: ${{ secrets.OAUTH_CLIENT_SECRET }}
+          GRANT_TYPE: ${{ secrets.GRANT_TYPE }}
 
-      # Keep this step after the test step. always() uploads the report
-      # even when one or more tests fail, provided the report was generated.
-      - name: Upload Playwright HTML report
+      - name: Upload HTML Report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: playwright-html-report-${{ github.run_id }}
           path: reports/html-report/
-          if-no-files-found: warn
           retention-days: 30
 
-      - name: Upload ReportingLabs report
+      - name: Upload Allure Results
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ github.run_id }}
+          path: allure-results/
+          retention-days: 30
+
+      - name: Upload reportingLabs Report
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: reporting-labs-report-${{ github.run_id }}
           path: reporting-labs/
-          if-no-files-found: warn
           retention-days: 30
-
-      # Enable this only if your project is configured to generate
-      # Allure results in the allure-results/ directory.
-      # - name: Upload Allure results
-      #   if: always()
-      #   uses: actions/upload-artifact@v6
-      #   with:
-      #     name: allure-results-${{ github.run_id }}
-      #     path: allure-results/
-      #     if-no-files-found: warn
-      #     retention-days: 30
