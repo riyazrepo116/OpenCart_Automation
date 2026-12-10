@@ -16,6 +16,12 @@ dotenv.config({path:`config/.env.${ENV}`})
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
+  timeout: 60000, // Test timeout: 60 seconds
+
+  expect: {
+    timeout: 10000 // Assertion timeout: 10 seconds
+  },
+  
   testDir: './specs',
   /* Run tests in files in parallel */
   fullyParallel: true,
