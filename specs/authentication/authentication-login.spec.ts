@@ -5,7 +5,7 @@ import { MyAccountPage } from '../../src/pages/MyAccountPage.po';
 
 test('Login with valid credentials test',async ({page})=>{
 
-   await page.goto('?route=account/login');
+   //await page.goto('?route=account/login');
 
     let loginPage= new LoginPage(page);
     await loginPage.doLogin('riseitacademy@gmail.com', 'Pass1234!')
@@ -20,7 +20,7 @@ test('Login with valid credentials test',async ({page})=>{
 
 test('Login with InValid credentials test',async ({page})=>{
 
-   await page.goto('?route=account/login');
+   //await page.goto('?route=account/login');
 
     let loginPage= new LoginPage(page);
     await loginPage.doLogin('riseitacademy@gmail.com', 'Pass1234@')
