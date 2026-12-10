@@ -8,7 +8,7 @@ node_modules/
 /playwright/.auth/
 
 #env files or credentials
-config/.env.*
+#config/.env.*
 
 #reports
 reports/
