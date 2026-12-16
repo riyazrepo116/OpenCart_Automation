@@ -9,7 +9,7 @@ let userId:number;
 test.describe.serial('running e2e user api tests',()=>{
   test('Get All Users API test',async ({apiHelper})=>{
 
-  let response=await apiHelper.get('/public/v3/users');
+  let response=await apiHelper.get('/public/v2/users');
   //console.log(response);
   //console.log(response.status);
   expect(response.status).toBe(200);
@@ -24,7 +24,7 @@ test('Create User API test',async ({apiHelper})=>{
         email:`mani_${Date.now()}@example.com`
     };
 
-  let response=await apiHelper.post('/public/v3/users',userData,AUTH_TOKEN);
+  let response=await apiHelper.post('/public/v2/users',userData,AUTH_TOKEN);
   userId=response.body.id;
   console.log(userId);
   expect(response.status).toBe(201);
@@ -40,7 +40,7 @@ test('Update User API test',async ({apiHelper})=>{
         status: 'inactive',
     };
 
-  let response=await apiHelper.patch(`/public/v3/users/${userId}`,userData,AUTH_TOKEN);
+  let response=await apiHelper.patch(`/public/v2/users/${userId}`,userData,AUTH_TOKEN);
   expect(response.status).toBe(200);
   expect(response.body.status).toBe('inactive');
  
@@ -51,7 +51,7 @@ test('Update User API test',async ({apiHelper})=>{
 test('Get User API test',async ({apiHelper})=>{
 
 
-  let response=await apiHelper.get(`/public/v3/users/${userId}`,AUTH_TOKEN);
+  let response=await apiHelper.get(`/public/v2/users/${userId}`,AUTH_TOKEN);
    
 
   expect(response.status).toBe(200);
@@ -66,7 +66,7 @@ test('Get User API test',async ({apiHelper})=>{
 test('Delete User API test',async ({apiHelper})=>{
 
 
-  let response=await apiHelper.delete(`/public/v3/users/${userId}`,AUTH_TOKEN);
+  let response=await apiHelper.delete(`/public/v2/users/${userId}`,AUTH_TOKEN);
 
   expect(response.status).toBe(204);
 

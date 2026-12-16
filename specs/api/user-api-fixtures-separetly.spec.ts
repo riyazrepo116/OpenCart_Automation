@@ -20,7 +20,7 @@ async function createUser(apiHelper:any) {
         email:`mani_${Date.now()}@example.com`
     };
 
-     let response=await apiHelper.post('/public/v3/users',userData,AUTH_TOKEN);
+     let response=await apiHelper.post('/public/v2/users',userData,AUTH_TOKEN);
      expect(response.status).toBe(201);
      return response.body;
   
@@ -31,7 +31,7 @@ test('Create User API test',async ({apiHelper})=>{
 
   let userReponse=await createUser(apiHelper);
    
-  let response=await apiHelper.get(`/public/v3/users/${userReponse.id}`,AUTH_TOKEN);
+  let response=await apiHelper.get(`/public/v2/users/${userReponse.id}`,AUTH_TOKEN);
   
   expect(response.status).toBe(200);
 
@@ -48,7 +48,7 @@ test('Update User API test',async ({apiHelper})=>{
         status: 'inactive'
     };
    
-  let response=await apiHelper.patch(`/public/v3/users/${userReponse.id}`,updateUSerData,AUTH_TOKEN);
+  let response=await apiHelper.patch(`/public/v2/users/${userReponse.id}`,updateUSerData,AUTH_TOKEN);
   
   expect(response.status).toBe(200);
   expect(response.body.name).toBe(updateUSerData.name);

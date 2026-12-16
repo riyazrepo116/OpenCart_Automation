@@ -6,7 +6,7 @@ let AUTH_TOKEN={Authorization: 'Bearer gorest_l2kBC5LejSInQzbJFiYZiUKZzZU0gx8M7q
 
 test('Get All Users API test',async ({request})=>{
 
-  let response=await request.get('https://gorest.co.in/public/v3/users');
+  let response=await request.get('https://gorest.co.in/public/v2/users');
   console.log(response);
   let jsonBody=await response.json();
   console.log(jsonBody);
@@ -25,7 +25,7 @@ test('Create User API test',async ({request})=>{
         email:`mani_${Date.now()}@example.com`
     };
 
-  let response=await request.post('https://gorest.co.in/public/v3/users',{
+  let response=await request.post('https://gorest.co.in/public/v2/users',{
      headers: AUTH_TOKEN,
     data : userData
   });
@@ -60,7 +60,7 @@ test('Update User API test',async ({request})=>{
         status: 'inactive',
     };
 
-  let response=await request.patch('https://gorest.co.in/public/v3/users/01a239bf-daed-7b72-8c89-92a2d61dcf9a',{
+  let response=await request.patch('https://gorest.co.in/public/v2/users/01a239bf-daed-7b72-8c89-92a2d61dcf9a',{
      headers: AUTH_TOKEN,
     data : userData
   });
@@ -82,7 +82,7 @@ test('Update User API test',async ({request})=>{
 test('Get User API test',async ({request})=>{
 
 
-  let response=await request.get('https://gorest.co.in/public/v3/users/01a239bf-daed-7b72-8c89-92a2d61dcf9a',{
+  let response=await request.get('https://gorest.co.in/public/v2/users/01a239bf-daed-7b72-8c89-92a2d61dcf9a',{
      headers: AUTH_TOKEN,
 
   });
@@ -105,7 +105,7 @@ test('Get User API test',async ({request})=>{
 test('Delete User API test',async ({request})=>{
 
 
-  let response=await request.delete('https://gorest.co.in/public/v3/users/01a239c7-3835-74db-94f3-0221d135af10',{
+  let response=await request.delete('https://gorest.co.in/public/v2/users/01a239c7-3835-74db-94f3-0221d135af10',{
      headers: AUTH_TOKEN,
 
   });
