@@ -17,7 +17,9 @@ async function createUser(apiHelper:any) {
 
   let userData={
         name:'mani',
-        email:`mani_${Date.now()}@example.com`
+        email:`mani_${Date.now()}@example.com`,
+        gender:'male',
+        status:'active'
     };
 
      let response=await apiHelper.post('/public/v2/users',userData,AUTH_TOKEN);
