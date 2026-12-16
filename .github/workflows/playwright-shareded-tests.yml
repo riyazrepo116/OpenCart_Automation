@@ -1,8 +1,9 @@
+
 name: Sharded Playwright Tests
 
 on:
   workflow_dispatch:
-     inputs:
+    inputs:
       shards:
         description: 'Number of shards'
         required: true
@@ -25,14 +26,16 @@ on:
 jobs:
   test:
     name: Shard ${{ matrix.shard }}/${{ inputs.shards }}
+
     strategy:
       fail-fast: false
       matrix:
-        # as many jobs as the shards you picked (2 → [1, 2], 4 → [1, 2, 3, 4])
-        shard: ${{ fromJSON(inputs.shards == '2' && '[1, 2]' || '[1, 2, 3, 4]') }}
+        shard: ${{ fromJSON(inputs.shards == '2' && '[1,2]' || '[1,2,3,4]') }}
+
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: ${{ github.event.inputs.environment || 'qa' }}
+    timeout-minutes: 30
+
+    environment: ${{ inputs.environment }}
 
     steps:
       - name: Checkout code
@@ -42,8 +45,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: 'npm'
-
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -51,13 +53,14 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Install Playwright OS deps only (if cached)
-        run: npx playwright install-deps chromium
-
-      - name: Run tests
-        run: npx playwright test --project=chromium
+      - name: Run Playwright tests
+        run: |
+          npx playwright test \
+            --project=chromium \
+            --shard=${{ matrix.shard }}/${{ inputs.shards }}
         env:
-          ENV: ${{ github.event.inputs.environment || 'qa' }}
+          CI: true
+          ENV: ${{ inputs.environment }}
           BASE_URL: ${{ secrets.BASE_URL }}
           USERNAME: ${{ secrets.USERNAME }}
           PASSWORD: ${{ secrets.PASSWORD }}
@@ -67,10 +70,60 @@ jobs:
           OAUTH_CLIENT_SECRET: ${{ secrets.OAUTH_CLIENT_SECRET }}
           GRANT_TYPE: ${{ secrets.GRANT_TYPE }}
 
-      - name: Upload HTML Report
+      - name: Upload Blob Report
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-html-report-${{ github.run_id }}
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload Failure Screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: screenshots-shard-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  merge-reports:
+    name: Merge Playwright Reports
+    if: ${{ !cancelled() }}
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download Blob Reports
+        uses: actions/download-artifact@v6
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+
+      - name: Generate Combined HTML Report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/html-report
+
+      - name: Upload Combined HTML Report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-combined-html-report
           path: reports/html-report/
           retention-days: 30
+          if-no-files-found: warn
